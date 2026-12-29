@@ -1,5 +1,13 @@
 import type { LucideIcon } from "lucide-react";
-import { Home, Settings2, LayoutGrid } from "lucide-react";
+import {
+  Home,
+  Settings2,
+  AlertTriangle,
+  Cpu,
+  ScrollText,
+  BarChart3,
+  BookOpen,
+} from "lucide-react";
 
 export type NavSubItem = {
   label: string;
@@ -20,26 +28,50 @@ export type NavItem = {
 
 /** Items siempre visibles, sin gating por módulo/permiso. */
 export const MAIN_MENU_ITEMS: NavItem[] = [
-  { id: "home", label: "Inicio", icon: Home, href: "/" },
+  { id: "home", label: "Centro de Monitoreo", icon: Home, href: "/" },
   { id: "settings", label: "Configuración", icon: Settings2, href: "/settings" },
 ];
 
-/**
- * Acá van tus módulos reales. Cada uno puede tener sub-items, un color de
- * acento y un `moduleKey` para ocultarlo según el workspace/plan activo.
- * Dejamos un solo ejemplo ilustrativo — borralo cuando agregues los tuyos.
- */
+/** Módulos del sistema IoT de asistencia geriátrica (TT 2027-A165). */
 export const MODULE_MENU_ITEMS: NavItem[] = [
   {
-    id: "example-module",
-    label: "Módulo de ejemplo",
-    icon: LayoutGrid,
-    href: "/modulo-ejemplo",
-    moduleKey: "example",
+    id: "alertas",
+    label: "Alertas (RF-06)",
+    icon: AlertTriangle,
+    href: "/alertas",
+    moduleKey: "alerts",
+    color: "#e04452",
+  },
+  {
+    id: "nodos",
+    label: "Nodos Edge (RF-01)",
+    icon: Cpu,
+    href: "/nodos",
+    moduleKey: "nodes",
     color: "#750946",
-    subItems: [
-      { label: "Resumen", href: "/modulo-ejemplo" },
-      { label: "Detalle", href: "/modulo-ejemplo/detalle", permission: "example:read" },
-    ],
+  },
+  {
+    id: "bitacora",
+    label: "Bitácora (RF-05)",
+    icon: ScrollText,
+    href: "/bitacora",
+    moduleKey: "logs",
+    color: "#2563eb",
+  },
+  {
+    id: "resultados",
+    label: "Resultados TT-I",
+    icon: BarChart3,
+    href: "/resultados",
+    moduleKey: "results",
+    color: "#1e9e63",
+  },
+  {
+    id: "manual",
+    label: "Manual de Usuario",
+    icon: BookOpen,
+    href: "/manual",
+    moduleKey: "manual",
+    color: "#d9822b",
   },
 ];

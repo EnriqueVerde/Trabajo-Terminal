@@ -6,8 +6,10 @@ import { usePathname, useRouter } from "next/navigation";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { Topbar } from "@/components/layout/Topbar";
 import { Breadcrumbs, pathnameToCrumbs } from "@/components/ui/Breadcrumbs";
+import { ROLE_MAP } from "@/lib/constants/roles";
 import { useAuthStore } from "@/stores/auth.store";
 import { useUIStore } from "@/stores/ui.store";
+import clsx from "clsx";
 
 const CommandPalette = dynamic(
   () => import("@/components/ui/CommandPalette").then((m) => m.CommandPalette),
@@ -18,7 +20,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const pathname = usePathname();
   const router = useRouter();
   const { status, fetchSession } = useAuthStore();
-  const { sidebarCollapsed } = useUIStore();
+  const { activeRole } = useUIStore();
+  const roleCfg = ROLE_MAP[activeRole];
 
   useEffect(() => {
     fetchSession();
@@ -32,8 +35,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   if (status === "idle" || status === "loading" || status === "unauthenticated") {
     return (
       <div style={{ padding: "var(--space-6)" }}>
-        <div className="skeleton" style={{ height: 32, width: 200, marginBottom: "var(--space-4)" }} />
-        <div className="skeleton" style={{ height: 120, width: "100%" }} />
+        <div className="skeleton" style={{ height: 32, width: 220, marginBottom: "var(--space-4)" }} />
+        <div className="skeleton" style={{ height: 140, width: "100%" }} />
       </div>
     );
   }
@@ -41,17 +44,14 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   return (
     <div>
       <Sidebar />
-      <div
-        style={{
-          marginLeft: sidebarCollapsed ? "var(--sidebar-collapsed)" : "var(--sidebar-width)",
-          transition: "margin-left var(--transition-normal)",
-        }}
-      >
+      <div className={clsx("shell-content", !roleCfg?.showRail && "no-rail")}>
         <Topbar />
-        <main style={{ padding: "var(--space-6)" }}>
-          <div style={{ marginBottom: "var(--space-4)" }}>
-            <Breadcrumbs crumbs={pathnameToCrumbs(pathname)} />
-          </div>
+        <main style={{ padding: "var(--space-6)", maxWidth: 1280, margin: "0 auto" }}>
+          {activeRole !== "adulto_mayor" && (
+            <div style={{ marginBottom: "var(--space-4)" }}>
+              <Breadcrumbs crumbs={pathnameToCrumbs(pathname)} />
+            </div>
+          )}
           {children}
         </main>
       </div>

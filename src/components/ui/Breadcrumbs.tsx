@@ -6,10 +6,13 @@ import Link from "next/link";
 export type Crumb = { label: string; href?: string };
 
 const ROUTE_LABELS: Record<string, string> = {
-  "": "Inicio",
+  "": "Centro de Monitoreo",
   settings: "Configuración",
-  "modulo-ejemplo": "Módulo de ejemplo",
-  detalle: "Detalle",
+  alertas: "Alertas de Emergencia (RF-06)",
+  nodos: "Nodos Edge (RF-01)",
+  bitacora: "Bitácora de Eventos (RF-05)",
+  resultados: "Validación TT-I (SisFall)",
+  manual: "Manual de Usuario",
 };
 
 /** Convierte un pathname en una lista de crumbs usando ROUTE_LABELS. */

@@ -1,0 +1,17 @@
+-- AlterTable
+ALTER TABLE `User` ADD COLUMN `role` VARCHAR(191) NOT NULL DEFAULT 'INGENIERIA_TT';
+
+-- CreateTable
+CREATE TABLE `NotificationTarget` (
+    `id` VARCHAR(191) NOT NULL,
+    `name` VARCHAR(191) NOT NULL,
+    `role` VARCHAR(191) NOT NULL DEFAULT 'CUIDADOR',
+    `priorityOrder` INTEGER NOT NULL DEFAULT 1,
+    `channel` VARCHAR(191) NOT NULL DEFAULT 'NTFY',
+    `ntfyTopic` VARCHAR(191) NOT NULL DEFAULT '',
+    `enabled` BOOLEAN NOT NULL DEFAULT true,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updatedAt` DATETIME(3) NOT NULL,
+
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;

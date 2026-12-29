@@ -3,193 +3,157 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronDown, ChevronsLeft, ChevronsRight } from "lucide-react";
+import { Moon, Sun } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { MAIN_MENU_ITEMS, MODULE_MENU_ITEMS } from "@/lib/constants/nav";
+import { ROLE_MAP } from "@/lib/constants/roles";
 import { useUIStore } from "@/stores/ui.store";
-import { MAIN_MENU_ITEMS, MODULE_MENU_ITEMS, type NavItem } from "@/lib/constants/nav";
 import clsx from "clsx";
 
 export function Sidebar() {
   const pathname = usePathname();
-  const { sidebarCollapsed, toggleSidebar, openNavGroups, toggleNavGroup } = useUIStore();
+  const { activeRole, theme, toggleTheme } = useUIStore();
+  const roleCfg = ROLE_MAP[activeRole];
 
-  function isActive(href: string) {
-    return href === "/" ? pathname === "/" : pathname.startsWith(href);
-  }
+  const { data } = useQuery<{ alerts: Array<{ id: string }> }>({
+    queryKey: ["active-alerts-bell"],
+    queryFn: async () => {
+      const res = await fetch("/api/alerts?status=ACTIVA&limit=6");
+      if (!res.ok) return { alerts: [] };
+      return res.json();
+    },
+    refetchInterval: 8000,
+  });
 
-  function renderItem(item: NavItem) {
-    const active = isActive(item.href);
-    const hasSubItems = !!item.subItems?.length;
-    const isOpen = openNavGroups.includes(item.id);
-    const Icon = item.icon;
+  if (!roleCfg?.showRail) return null;
 
-    return (
-      <div key={item.id}>
-        <div
-          className={clsx("sidebar-link", active && "active")}
-          onClick={() => hasSubItems && toggleNavGroup(item.id)}
-        >
-          <Link
-            href={hasSubItems ? item.subItems![0].href : item.href}
-            className="sidebar-link-main"
-            style={{ borderLeftColor: active ? item.color ?? "var(--color-primary-500)" : "transparent" }}
-          >
-            <Icon size={18} />
-            {!sidebarCollapsed && <span>{item.label}</span>}
-          </Link>
-          {hasSubItems && !sidebarCollapsed && (
-            <ChevronDown
-              size={14}
-              className={clsx("sidebar-chevron", isOpen && "open")}
-              onClick={(e) => {
-                e.preventDefault();
-                toggleNavGroup(item.id);
-              }}
-            />
-          )}
-        </div>
-        {hasSubItems && isOpen && !sidebarCollapsed && (
-          <div className="sidebar-subgroup">
-            {item.subItems!.map((sub) => (
-              <Link
-                key={sub.href}
-                href={sub.href}
-                className={clsx("sidebar-sublink", pathname === sub.href && "active")}
-              >
-                {sub.label}
-              </Link>
-            ))}
-          </div>
-        )}
-      </div>
-    );
-  }
+  const allItems = [...MAIN_MENU_ITEMS, ...MODULE_MENU_ITEMS].filter((item) =>
+    roleCfg.allowedRoutes.includes(item.href)
+  );
+  const activeCount = data?.alerts?.length ?? 0;
 
   return (
-    <aside
-      className="sidebar"
-      style={{ width: sidebarCollapsed ? "var(--sidebar-collapsed)" : "var(--sidebar-width)" }}
-    >
-      <div className="sidebar-brand">
-        <Image src="/escudo-ipn.png" alt="IPN" width={28} height={28} style={{ flexShrink: 0 }} />
-        {!sidebarCollapsed && <span>Trabajo Terminal</span>}
+    <aside className="icon-rail" aria-label="Navegación principal">
+      <div className="rail-top">
+        <Link href="/" className="rail-brand" title="TT 2027-A165 · IPN ESCOM">
+          <Image src="/escudo-ipn.png" alt="IPN" width={28} height={28} />
+        </Link>
+
+        <div className="rail-divider" />
+
+        <nav className="rail-nav">
+          {allItems.map((item) => {
+            const Icon = item.icon;
+            const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
+            return (
+              <Link
+                key={item.id}
+                href={item.href}
+                className={clsx("rail-btn", active && "active")}
+                title={item.label}
+              >
+                <Icon size={19} />
+                {item.href === "/alertas" && activeCount > 0 && (
+                  <span className="rail-badge">{activeCount}</span>
+                )}
+              </Link>
+            );
+          })}
+        </nav>
       </div>
 
-      <nav className="sidebar-nav">
-        <div className="sidebar-section-label">{!sidebarCollapsed && "PRINCIPAL"}</div>
-        {MAIN_MENU_ITEMS.map(renderItem)}
-
-        {MODULE_MENU_ITEMS.length > 0 && (
-          <>
-            <div className="sidebar-section-label">{!sidebarCollapsed && "MÓDULOS"}</div>
-            {MODULE_MENU_ITEMS.map(renderItem)}
-          </>
-        )}
-      </nav>
-
-      <button className="sidebar-collapse-btn" onClick={toggleSidebar}>
-        {sidebarCollapsed ? <ChevronsRight size={16} /> : <ChevronsLeft size={16} />}
+      <button
+        className="rail-btn"
+        onClick={toggleTheme}
+        title={theme === "light" ? "Cambiar a Comando Oscuro" : "Cambiar a Clínico Claro"}
+      >
+        {theme === "light" ? <Moon size={18} /> : <Sun size={18} />}
       </button>
 
       <style jsx>{`
-        .sidebar {
+        .icon-rail {
           position: fixed;
           top: 0;
           left: 0;
           bottom: 0;
+          width: var(--sidebar-width);
           background: var(--color-sidebar-bg);
-          color: var(--color-sidebar-text);
+          border-right: 1px solid var(--color-border);
           display: flex;
           flex-direction: column;
-          transition: width var(--transition-normal);
-          z-index: 40;
-        }
-        .sidebar-brand {
-          display: flex;
-          align-items: center;
-          gap: var(--space-2);
-          padding: var(--space-5) var(--space-4);
-          font-weight: 700;
-          font-size: var(--text-lg);
-          color: #fff;
-          white-space: nowrap;
-          overflow: hidden;
-        }
-        .sidebar-nav {
-          flex: 1;
-          overflow-y: auto;
-          padding: 0 var(--space-2) var(--space-4);
-        }
-        .sidebar-section-label {
-          padding: var(--space-4) var(--space-3) var(--space-1);
-          font-size: 0.68rem;
-          font-weight: 700;
-          letter-spacing: 0.06em;
-          color: #6f7896;
-          min-height: 1.2em;
-        }
-        :global(.sidebar-link) {
-          display: flex;
           align-items: center;
           justify-content: space-between;
-          border-radius: var(--radius-sm);
-          margin-bottom: 2px;
-          cursor: pointer;
+          padding: var(--space-3) 0;
+          z-index: 40;
         }
-        :global(.sidebar-link:hover) {
-          background: var(--color-sidebar-bg-hover);
-        }
-        :global(.sidebar-link.active) {
-          background: var(--color-sidebar-bg-hover);
-          color: var(--color-sidebar-text-active);
-        }
-        :global(.sidebar-link-main) {
-          display: flex;
-          align-items: center;
-          gap: var(--space-3);
-          padding: var(--space-3);
-          flex: 1;
-          border-left: 3px solid transparent;
-          white-space: nowrap;
-          overflow: hidden;
-          color: inherit;
-        }
-        :global(.sidebar-chevron) {
-          margin-right: var(--space-3);
-          transition: transform var(--transition-fast);
-        }
-        :global(.sidebar-chevron.open) {
-          transform: rotate(180deg);
-        }
-        :global(.sidebar-subgroup) {
+        .rail-top {
           display: flex;
           flex-direction: column;
-          padding-left: calc(var(--space-4) + 18px + var(--space-3));
-          gap: 2px;
-          margin-bottom: var(--space-2);
+          align-items: center;
+          gap: var(--space-3);
         }
-        :global(.sidebar-sublink) {
-          padding: var(--space-2) var(--space-2);
-          font-size: var(--text-sm);
-          color: var(--color-sidebar-text);
-          border-radius: var(--radius-sm);
+        .rail-brand {
+          width: 40px;
+          height: 40px;
+          border-radius: 12px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          background: rgba(117, 9, 70, 0.12);
         }
-        :global(.sidebar-sublink:hover) {
-          background: var(--color-sidebar-bg-hover);
+        .rail-divider {
+          width: 24px;
+          height: 1px;
+          background: var(--color-border);
         }
-        :global(.sidebar-sublink.active) {
-          color: var(--color-sidebar-text-active);
-          font-weight: 600;
+        .rail-nav {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 6px;
         }
-        .sidebar-collapse-btn {
+        :global(.rail-btn) {
+          position: relative;
+          width: 40px;
+          height: 40px;
+          border-radius: 11px;
           border: none;
           background: transparent;
           color: var(--color-sidebar-text);
-          padding: var(--space-3);
+          display: flex;
+          align-items: center;
+          justify-content: center;
           cursor: pointer;
-          border-top: 1px solid rgba(255, 255, 255, 0.08);
+          transition: background var(--transition-fast), color var(--transition-fast);
         }
-        .sidebar-collapse-btn:hover {
-          color: #fff;
+        :global(.rail-btn:hover) {
+          background: var(--color-sidebar-bg-hover);
+          color: var(--color-text-primary);
+        }
+        :global(.rail-btn.active) {
+          background: rgba(117, 9, 70, 0.15);
+          color: var(--color-primary-500);
+        }
+        .rail-badge {
+          position: absolute;
+          top: 2px;
+          right: 2px;
+          min-width: 16px;
+          height: 16px;
+          padding: 0 4px;
+          border-radius: 999px;
+          background: var(--color-danger);
+          color: #ffffff;
+          font-size: 10px;
+          font-weight: 700;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+        @media (max-width: 820px) {
+          .icon-rail {
+            display: none;
+          }
         }
       `}</style>
     </aside>

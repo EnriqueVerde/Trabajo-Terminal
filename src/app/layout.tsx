@@ -5,8 +5,9 @@ import { Providers } from "./providers";
 import "@/styles/globals.css";
 
 export const metadata: Metadata = {
-  title: "Trabajo Terminal",
-  description: "Cascarón de dashboard listo para arrancar un proyecto nuevo",
+  title: "TT 2027-A165 | Monitoreo IoT de Asistencia Geriátrica — IPN ESCOM",
+  description:
+    "Panel receptor de alertas Edge Computing (ESP32-S3 + Filtro de Kalman + SVM RBF) para asistencia geriátrica — Trabajo Terminal 2027-A165, ESCOM-IPN.",
 };
 
 const THEME_INIT_SCRIPT = `

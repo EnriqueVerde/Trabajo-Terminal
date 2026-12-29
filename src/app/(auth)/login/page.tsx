@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Mail, Lock, Loader2, Moon, Sun } from "lucide-react";
@@ -8,7 +8,7 @@ import { useAuthStore } from "@/stores/auth.store";
 import { useUIStore } from "@/stores/ui.store";
 import { LoginBackground } from "./LoginBackground";
 
-export default function LoginPage() {
+function LoginContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const login = useAuthStore((s) => s.login);
@@ -24,7 +24,7 @@ export default function LoginPage() {
     setError(null);
     setLoading(true);
     try {
-      if (!email || !password) throw new Error("Completá email y contraseña.");
+      if (!email || !password) throw new Error("Completa tu correo electrónico y contraseña.");
       await login(email, password);
       router.push(searchParams.get("redirect") || "/");
     } catch (err) {
@@ -45,9 +45,16 @@ export default function LoginPage() {
       <div className="card login-card">
         <div className="login-logo">
           <Image src="/escudo-ipn.png" alt="IPN" width={40} height={40} />
-          <span>Trabajo Terminal</span>
+          <div>
+            <div>TT 2027-A165 · IPN</div>
+            <div style={{ fontSize: "var(--text-xs)", fontWeight: 500, color: "var(--color-text-secondary)" }}>
+              ESCOM — Asistencia Geriátrica IoT
+            </div>
+          </div>
         </div>
-        <p className="login-subtitle">Iniciá sesión para continuar</p>
+        <p className="login-subtitle">
+          Panel receptor de alertas para familiar o personal médico (RF-06)
+        </p>
 
         {error && <div className="badge badge-danger" style={{ width: "100%", marginBottom: "var(--space-3)" }}>{error}</div>}
 
@@ -61,7 +68,7 @@ export default function LoginPage() {
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="vos@empresa.com"
+                placeholder="demo@trabajoterminal.local"
               />
             </div>
           </div>
@@ -126,5 +133,13 @@ export default function LoginPage() {
         }
       `}</style>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={<div style={{ minHeight: "100vh" }} />}>
+      <LoginContent />
+    </Suspense>
   );
 }

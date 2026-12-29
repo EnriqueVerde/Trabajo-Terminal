@@ -2,7 +2,16 @@
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Search, Home, Settings2, LayoutGrid } from "lucide-react";
+import {
+  Search,
+  Home,
+  Settings2,
+  AlertTriangle,
+  Cpu,
+  ScrollText,
+  BarChart3,
+  BookOpen,
+} from "lucide-react";
 import { useUIStore } from "@/stores/ui.store";
 import { useKeyPress } from "@/lib/hooks/useKeyPress";
 
@@ -14,11 +23,15 @@ type PaletteItem = {
   section: string;
 };
 
-/** Lista estática — sumá acá cualquier ruta que quieras buscable por ⌘K. */
+/** Lista estática de rutas navegables por ⌘K / Ctrl+K. */
 const ITEMS: PaletteItem[] = [
-  { id: "home", label: "Inicio", href: "/", icon: Home, section: "Navegación" },
-  { id: "settings", label: "Configuración", href: "/settings", icon: Settings2, section: "Navegación" },
-  { id: "example", label: "Módulo de ejemplo", href: "/modulo-ejemplo", icon: LayoutGrid, section: "Módulos" },
+  { id: "home", label: "Centro de Monitoreo (Inicio)", href: "/", icon: Home, section: "Principal" },
+  { id: "settings", label: "Configuración y Parámetros", href: "/settings", icon: Settings2, section: "Principal" },
+  { id: "alertas", label: "Alertas de Emergencia (RF-06)", href: "/alertas", icon: AlertTriangle, section: "Sistema IoT" },
+  { id: "nodos", label: "Estado del Nodo Edge (RF-01)", href: "/nodos", icon: Cpu, section: "Sistema IoT" },
+  { id: "bitacora", label: "Bitácora de Eventos (RF-05)", href: "/bitacora", icon: ScrollText, section: "Sistema IoT" },
+  { id: "resultados", label: "Resultados TT-I (SisFall / SVM)", href: "/resultados", icon: BarChart3, section: "Investigación" },
+  { id: "manual", label: "Manual de Usuario e Integración ESP32", href: "/manual", icon: BookOpen, section: "Documentación" },
 ];
 
 export function CommandPalette() {

@@ -26,8 +26,10 @@ type AuthState = {
   switchWorkspace: (id: string) => void;
 };
 
-// Único workspace fake por ahora — no hay tabla de workspaces en la DB todavía.
-const FAKE_WORKSPACES: Workspace[] = [{ id: "ws-demo", name: "Mi Empresa" }];
+const FAKE_WORKSPACES: Workspace[] = [
+  { id: "ws-tt-geriatria", name: "TT 2027-A165 · Asistencia Geriátrica" },
+  { id: "ws-escom-lab", name: "Laboratorio ESCOM-IPN (Pruebas TT-II)" },
+];
 
 /**
  * Fuente de verdad de la sesión: la cookie httpOnly `tt_session` + la tabla

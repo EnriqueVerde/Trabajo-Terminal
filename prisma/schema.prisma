@@ -12,6 +12,7 @@ model User {
   email        String    @unique
   passwordHash String
   name         String
+  role         String    @default("INGENIERIA_TT")
   createdAt    DateTime  @default(now())
   sessions     Session[]
 }
@@ -25,4 +26,86 @@ model Session {
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   expiresAt DateTime
   createdAt DateTime @default(now())
+}
+
+// Nodo Edge vestible en cintura L3-L5 (RF-01, Sección 14.4)
+model EdgeNode {
+  id              String      @id @default(cuid())
+  deviceId        String      @unique
+  alias           String
+  patientAlias    String
+  hardwareModel   String      @default("Elecrow CrowPanel 2.01\" HMI ESP32-S3")
+  imuModel        String      @default("MPU-6050 (I2C 400 kHz, 200 Hz)")
+  batteryPct      Int         @default(100)
+  wifiConnected   Boolean     @default(true)
+  i2cCalibrated   Boolean     @default(true)
+  firmwareVersion String      @default("v1.0.0-tt2")
+  svmLoaded       Boolean     @default(true)
+  heapUsagePct    Float       @default(24.5)
+  lastLatencyMs   Float       @default(18.4)
+  pendingNvsCount Int         @default(0)
+  status          String      @default("MONITOREANDO")
+  lastSeenAt      DateTime    @default(now())
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  alerts          FallAlert[]
+  logs            EventLog[]
+}
+
+// Alertas recibidas del nodo Edge (RF-04, RF-06, CU-04, RNF-04, PH-06)
+// Política RNF-04: nunca se almacenan señales crudas del acelerómetro ni giroscopio.
+model FallAlert {
+  id                String    @id @default(cuid())
+  nodeId            String
+  node              EdgeNode  @relation(fields: [nodeId], references: [id], onDelete: Cascade)
+  deviceId          String
+  userIdentifier    String
+  eventType         String    @default("CAIDA_CONFIRMADA")
+  severity          String    @default("CRITICA")
+  status            String    @default("ACTIVA")
+  channel           String    @default("HTTP_WIFI")
+  preAlertSeconds   Int       @default(30)
+  cancelledManually Boolean   @default(false)
+  retryCount        Int       @default(0)
+  rawSignalIncluded Boolean   @default(false)
+  privacyVerified   Boolean   @default(true)
+  payloadJson       String    @db.Text
+  notes             String?   @db.Text
+  occurredAt        DateTime
+  receivedAt        DateTime  @default(now())
+  acknowledgedAt    DateTime?
+  acknowledgedBy    String?
+  createdAt         DateTime  @default(now())
+
+  @@index([status, receivedAt])
+  @@index([nodeId, occurredAt])
+}
+
+// Bitácora trazable de eventos del sistema (RF-05, RN-03)
+model EventLog {
+  id           String    @id @default(cuid())
+  nodeId       String?
+  node         EdgeNode? @relation(fields: [nodeId], references: [id], onDelete: SetNull)
+  deviceId     String
+  category     String
+  level        String    @default("INFO")
+  message      String
+  metadataJson String?   @db.Text
+  createdAt    DateTime  @default(now())
+
+  @@index([category, createdAt])
+  @@index([deviceId, createdAt])
+}
+
+// Destinatarios de notificaciones móviles reales (ntfy push, RF-04 / Tabla 8)
+model NotificationTarget {
+  id            String   @id @default(cuid())
+  name          String
+  role          String   @default("CUIDADOR")
+  priorityOrder Int      @default(1)
+  channel       String   @default("NTFY")
+  ntfyTopic     String   @default("")
+  enabled       Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 }
